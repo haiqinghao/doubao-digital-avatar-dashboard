@@ -1,0 +1,9 @@
+{
+  "modes": {
+    "default":  ["videos/xingxiang1/moren1.mp4"],
+    "shipin":   ["videos/xingxiang1/shipin-1.mp4"],
+    "tuxiang":  ["videos/xingxiang1/tuxiang1.mp4"],
+    "ppt":      ["videos/xingxiang1/ppt1.mp4"],
+    "chaoneng": ["videos/xingxiang1/chaoneng1.mp4"]
+  }
+}

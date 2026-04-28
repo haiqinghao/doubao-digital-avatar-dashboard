@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>视频模式配置</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: #1a1a2e;
+  color: #eee;
+  min-height: 100vh;
+  padding: 24px;
+}
+h1 {
+  font-size: 20px;
+  margin-bottom: 24px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.modeRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  background: rgba(255,255,255,0.05);
+  padding: 10px 16px;
+  border-radius: 8px;
+}
+.modeLabel {
+  width: 80px;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+.modeRow select {
+  flex: 1;
+  background: rgba(255,255,255,0.1);
+  color: #eee;
+  border: 1px solid rgba(255,255,255,0.2);
+  padding: 6px 10px;
+  border-radius: 4px;
+  font-size: 13px;
+}
+.modeRow select option {
+  background: #1a1a2e;
+  color: #eee;
+}
+.modeVideoList {
+  width: 100%;
+  margin-top: 8px;
+}
+.modeVideoItem {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  background: rgba(0,0,0,0.2);
+  border-radius: 4px;
+  margin-bottom: 3px;
+}
+.modeVideoItem .mvIndex {
+  color: rgba(255,255,255,0.4);
+  font-size: 11px;
+  width: 18px;
+  flex-shrink: 0;
+}
+.modeVideoItem .mvPath {
+  flex: 1;
+  font-family: 'Courier New', monospace;
+  font-size: 11px;
+  color: rgba(255,255,255,0.7);
+  word-break: break-all;
+}
+.modeVideoItem .mvBtn {
+  padding: 2px 6px;
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 3px;
+  background: rgba(255,255,255,0.08);
+  color: #fff;
+  cursor: pointer;
+  font-size: 11px;
+  flex-shrink: 0;
+}
+.modeVideoItem .mvBtn:hover { background: rgba(255,255,255,0.2); }
+.modeVideoItem .mvBtn.del { border-color: #e74c3c; color: #e74c3c; }
+.modeVideoItem .mvBtn.del:hover { background: rgba(231,76,60,0.3); }
+.modeAddRow {
+  display: flex;
+  gap: 4px;
+  margin-top: 6px;
+}
+.modeAddRow select {
+  flex: 1;
+  background: rgba(255,255,255,0.1);
+  color: #eee;
+  border: 1px solid rgba(255,255,255,0.2);
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+.modeAddRow select option {
+  background: #1a1a2e;
+  color: #eee;
+}
+.modeAddRow button {
+  padding: 4px 10px;
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 4px;
+  background: rgba(255,255,255,0.1);
+  color: #eee;
+  cursor: pointer;
+  font-size: 12px;
+}
+.modeAddRow button:hover { background: rgba(255,255,255,0.25); }
+.previewBtn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.3);
+  background: rgba(255,255,255,0.1);
+  color: #fff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+.previewBtn:hover { background: rgba(255,255,255,0.2); }
+
+#videoPreview {
+  margin: 20px 0;
+  border-radius: 8px;
+  overflow: hidden;
+  display: none;
+}
+#videoPreview video {
+  width: 100%;
+  max-width: 400px;
+  display: block;
+  border-radius: 8px;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin: 20px 0;
+  flex-wrap: wrap;
+}
+.actions button {
+  padding: 8px 16px;
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 6px;
+  background: rgba(255,255,255,0.1);
+  color: #eee;
+  cursor: pointer;
+  font-size: 13px;
+}
+.actions button:hover { background: rgba(255,255,255,0.2); }
+.actions button.primary {
+  background: #4361ee;
+  border-color: #4361ee;
+  font-weight: 500;
+}
+.actions button.primary:hover { background: #3a56d4; }
+
+.addPath {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+.addPath input {
+  flex: 1;
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.2);
+  color: #eee;
+  padding: 6px 10px;
+  border-radius: 4px;
+  font-size: 13px;
+}
+.addPath button {
+  padding: 6px 12px;
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 4px;
+  background: rgba(255,255,255,0.1);
+  color: #eee;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+/* 视频路径管理 */
+#videoPathList {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255,255,255,0.1);
+}
+.videoPathItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: rgba(255,255,255,0.03);
+  border-radius: 4px;
+  margin-bottom: 4px;
+}
+.videoPathItem .pathText {
+  flex: 1;
+  font-family: 'Courier New', monospace;
+  font-size: 12px;
+  color: rgba(255,255,255,0.7);
+  word-break: break-all;
+}
+.videoPathItem .removePath {
+  padding: 2px 8px;
+  border: 1px solid #e74c3c;
+  border-radius: 4px;
+  background: rgba(231,76,60,0.15);
+  color: #e74c3c;
+  cursor: pointer;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+.videoPathItem .removePath:hover {
+  background: rgba(231,76,60,0.3);
+}
+
+.configPreview {
+  margin-top: 20px;
+}
+.configPreview label {
+  font-size: 13px;
+  color: rgba(255,255,255,0.6);
+  display: block;
+  margin-bottom: 6px;
+}
+.configPreview textarea {
+  width: 100%;
+  height: 160px;
+  background: rgba(0,0,0,0.3);
+  border: 1px solid rgba(255,255,255,0.15);
+  color: #7ec8e3;
+  font-family: 'Courier New', monospace;
+  font-size: 12px;
+  padding: 10px;
+  border-radius: 6px;
+  resize: vertical;
+}
+
+#fileInput { display: none; }
+
+#toast {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: #2ecc71;
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: 6px;
+  font-size: 14px;
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+  z-index: 999;
+}
+#toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<h1>视频模式配置 & MP3 播放列表</h1>
+
+<div id="modeRows"></div>
+
+<div id="videoPreview">
+  <video id="previewVideo" muted loop autoplay playsinline></video>
+</div>
+
+<div class="actions">
+  <button class="primary" id="btnSave">保存并应用</button>
+  <button id="btnExport">导出 JSON</button>
+  <button id="btnImport">导入 JSON</button>
+  <button id="btnReset">重置默认</button>
+  <button id="btnBack">返回看板</button>
+</div>
+
+<input type="file" id="fileInput" accept=".json">
+
+<!-- 当前配置预览 -->
+<div class="configPreview">
+  <label>当前配置（JSON）：</label>
+  <textarea id="configJson" readonly></textarea>
+</div>
+
+<!-- 视频路径管理 -->
+<div id="videoPathList">
+  <h2 style="font-size:15px; margin:20px 0 10px; color:rgba(255,255,255,0.8);">视频路径管理</h2>
+  <div id="videoPaths"></div>
+  <div class="addPath" style="margin-top:10px;">
+    <input type="text" id="newPathInput" placeholder="添加自定义视频路径，如 videos/custom.mp4">
+    <button id="btnAddPath">添加</button>
+  </div>
+</div>
+
+<!-- MP3 播放列表 -->
+<div id="mp3ListSection">
+  <h2 style="font-size:15px; margin:20px 0 10px; color:rgba(255,255,255,0.8);">MP3 播放列表</h2>
+  <div id="mp3Paths"></div>
+  <div class="addPath" style="margin-top:10px;">
+    <input type="text" id="newMp3Input" placeholder="添加自定义音频路径，如 MP3/song.mp3">
+    <button id="btnAddMp3">添加</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="config.js"></script>
+<script src="settings.js"></script>
+</body>
+</html>

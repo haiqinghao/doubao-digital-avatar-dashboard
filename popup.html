@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>数字人看板</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 320px; height: 640px; overflow: hidden; background: #000; }
+video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#state {
+  position: fixed;
+  bottom: 10px;
+  left: 10px;
+  color: #fff;
+  font-size: 12px;
+  background: rgba(0,0,0,0.5);
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+</style>
+</head>
+<body>
+
+<video id="avatarVideo" muted loop autoplay playsinline>
+  <source src="videos/xingxiang1/moren1.mp4" type="video/mp4">
+</video>
+<div id="state">默认模式</div>
+
+<script src="config.js"></script>
+<script>
+const video = document.getElementById('avatarVideo');
+const stateLabel = document.getElementById('state');
+let currentMode = 'default';
+let modeAssets = {};
+let videoIndex = 0;
+
+function getVideoSrc(mode, index) {
+  var list = modeAssets[mode];
+  if (!list || list.length === 0) {
+    list = modeAssets['default'] || DEFAULT_CONFIG.modes['default'];
+  }
+  if (!Array.isArray(list)) list = [list];
+  return list[index % list.length];
+}
+
+function setMode(mode) {
+  if (mode === currentMode) return;
+  currentMode = mode;
+  videoIndex = 0;
+  const videoSrc = getVideoSrc(mode, 0);
+  console.log('[DAO Popup] Switching to:', mode, videoSrc);
+  video.src = videoSrc;
+  video.play();
+  stateLabel.textContent = MODE_LABELS[mode] || MODE_LABELS.default;
+}
+
+function onVideoEnded() {
+  if (!modeAssets[currentMode]) return;
+  var list = Array.isArray(modeAssets[currentMode]) ? modeAssets[currentMode] : [modeAssets[currentMode]];
+  if (list.length <= 1) return;
+  videoIndex = (videoIndex + 1) % list.length;
+  var videoSrc = list[videoIndex];
+  console.log('[DAO Popup] Next video:', videoSrc);
+  video.src = videoSrc;
+  video.play();
+}
+
+loadConfig(function(config) {
+  modeAssets = config.modes || {};
+  console.log('[DAO Popup] Config loaded:', config);
+
+  video.addEventListener('ended', onVideoEnded);
+
+  chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+    if (msg.source !== 'dao-check') return;
+    if (msg.mode) setMode(msg.mode);
+  });
+});
+</script>
+</body>
+</html>

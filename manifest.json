@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "数字人看板 - 豆包交互",
+  "description": "在豆包聊天页面上叠加数字人虚拟形象，自动根据AI回答状态切换视频",
+  "version": "0.1",
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": ["activeTab", "tabs", "storage"],
+  "content_scripts": [
+    {
+      "matches": ["https://www.doubao.com/chat/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "打开数字人看板"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["videos/*.mp4", "videos/**/*.mp4", "MP3/*.mp3", "config.json"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}
